@@ -74,3 +74,4 @@ jobs:
           clean-exclude: |
             payload
             payload/**
+            .nojekyll
