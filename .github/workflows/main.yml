@@ -7,8 +7,6 @@ on:
       - 'frontend/**'
   pull_request:
     branches: [ master ]
-    paths-ignore:
-      - 'frontend/**'
   workflow_dispatch:
 
 permissions:
