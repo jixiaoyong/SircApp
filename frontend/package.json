@@ -11,7 +11,7 @@
     "preview": "vite preview"
   },
   "devDependencies": {
-    "archiver": "^7.0.1",
+    "archiver": "^8.0.0",
     "typescript": "^5.7.2",
     "vite": "^6.4.6",
     "vite-plugin-singlefile": "^2.3.4"
