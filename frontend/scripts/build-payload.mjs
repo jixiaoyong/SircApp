@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
-import archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -122,7 +122,7 @@ if (targetArg === 'all' || targetArg === 'release') {
   const releaseZipPath = path.join(releaseDir, zipFileName);
 
   const output = fs.createWriteStream(releaseZipPath);
-  const archive = archiver('zip', { zlib: { level: 9 } });
+  const archive = new ZipArchive({ zlib: { level: 9 } });
 
   output.on('close', () => {
     const zipBytes = fs.readFileSync(releaseZipPath);
