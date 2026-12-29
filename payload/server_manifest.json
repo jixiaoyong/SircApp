@@ -1,15 +1,15 @@
 {
-  "version": 1797958495348,
-  "versionStr": "1797958495348",
-  "downloadUrl": "https://jixiaoyong.github.io/SircApp/payload/payload_v1797958495348.zip",
-  "zipUrl": "https://jixiaoyong.github.io/SircApp/payload/payload_v1797958495348.zip",
-  "md5": "9198ebbc9e2b8e990f545900cad0da67",
-  "zipMd5": "9198ebbc9e2b8e990f545900cad0da67",
+  "version": 1798556765062,
+  "versionStr": "1798556765062",
+  "downloadUrl": "https://jixiaoyong.github.io/SircApp/payload/payload_v1798556765062.zip",
+  "zipUrl": "https://jixiaoyong.github.io/SircApp/payload/payload_v1798556765062.zip",
+  "md5": "71bb58b4767b9861784677305c5c0142",
+  "zipMd5": "71bb58b4767b9861784677305c5c0142",
   "fileSize": 21322,
   "zipSize": 21322,
-  "zipFilename": "payload_v1797958495348.zip",
-  "timestamp": 1797958495348,
-  "buildLabel": "2026-12-22 16:54:55",
+  "zipFilename": "payload_v1798556765062.zip",
+  "timestamp": 1798556765062,
+  "buildLabel": "2026-12-29 15:06:05",
   "minAppVersion": "1.0.0",
-  "description": "Sirc Companion v1797958495348 (2026-12-22 16:54:55)"
+  "description": "Sirc Companion v1798556765062 (2026-12-29 15:06:05)"
 }
