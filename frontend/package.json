@@ -10,6 +10,11 @@
     "build:release": "vite build && node scripts/build-payload.mjs --target=release",
     "preview": "vite preview"
   },
+  "overrides": {
+    "archiver": {
+      "readdir-glob@^3.0.0": "4.0.1"
+    }
+  },
   "devDependencies": {
     "archiver": "^8.0.0",
     "typescript": "^5.7.2",
