@@ -1,10 +1,10 @@
 # 独立截图工具
 
-工具使用 Python 3.12、Flutter 3.47.9 与固定版本 Playwright/Pillow，不连接个人 Chrome 或 MCP，不修改工作区应用源码。
+工具使用 Python 3.12、Flutter 3.50.0 与固定版本 Playwright/Pillow，不连接个人 Chrome 或 MCP，不修改工作区应用源码。
 
 ## 本地运行
 
-以下命令均从**仓库根目录**运行，`flutter` 命令须指向 Flutter 3.47.9：
+以下命令均从**仓库根目录**运行，`flutter` 命令须指向 Flutter 3.50.0：
 
 ```sh
 python3.12 -m venv .screenshots/venv

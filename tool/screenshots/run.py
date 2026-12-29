@@ -22,6 +22,7 @@ from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[2]
+FLUTTER_COMMAND = ('fvm', 'flutter') if shutil.which('fvm') else ('flutter',)
 NAMES = ('home-diagonal.webp', 'wallet-diagonal.webp', 'home-light-en-narrow.webp',
          'wallet-dark-zh-narrow.webp', 'settings-appearance-wide.webp')
 FONT_URL = ('https://raw.githubusercontent.com/notofonts/noto-cjk/'
@@ -83,9 +84,9 @@ def main():
             metadata['font_sha256'] = hashlib.sha256(font.read_bytes()).hexdigest()
             assert metadata['font_sha256'] == '2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b', 'Font checksum mismatch'
             with (out / 'build.log').open('w') as log:
-                subprocess.run(['flutter', 'pub', 'get', '--enforce-lockfile'], cwd=build,
+                subprocess.run([*FLUTTER_COMMAND, 'pub', 'get', '--enforce-lockfile'], cwd=build,
                                stdout=log, stderr=subprocess.STDOUT, check=True)
-                subprocess.run(['flutter', 'build', 'web', '--release', '--no-web-resources-cdn',
+                subprocess.run([*FLUTTER_COMMAND, 'build', 'web', '--release', '--no-web-resources-cdn',
                                 '--dart-define=SCREENSHOT_MODE=true'], cwd=build, stdout=log,
                                stderr=subprocess.STDOUT, check=True)
             shutil.copytree(build / 'build/web', out / 'web')
@@ -127,7 +128,18 @@ def main():
                     page.get_by_text(re.compile(r'^' + re.escape(text) + r'(?:\n|$)')).last.click()
 
                 def route(tab, path):
-                    page.get_by_role('button', name=re.compile(r'^' + re.escape(tab) + r'(?:\s|$)')).first.click()
+                    name = re.escape(tab)
+                    if page.viewport_size['width'] >= 840:
+                        navigation = page.locator(
+                            f'[role="tab"][aria-label={json.dumps(tab, ensure_ascii=False)}]'
+                        )
+                        navigation.wait_for(state='attached', timeout=30000)
+                    else:
+                        # Narrow Flutter semantics expose bottom navigation as plain buttons;
+                        # the tab count is a separate text node and varies by locale.
+                        navigation = page.get_by_text(re.compile(r'^' + name + r'(?:\n|$)')).last
+                        navigation.wait_for(state='visible', timeout=30000)
+                    navigation.first.click()
                     page.wait_for_url(re.compile(r'.*/#' + re.escape(path) + (r'(?:/.*)?$' if path == '/menu' else r'$')))
 
                 def appearance(dark=False, zh=False):

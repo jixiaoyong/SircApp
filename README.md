@@ -43,7 +43,7 @@ SircApp 是一个使用 Flutter 实现的响应式金融界面与本地交互演
 
 ## 快速开始
 
-使用 [FVM](https://fvm.app/) 和 [`.fvmrc`](.fvmrc) 固定的 Flutter 版本（当前为 **3.47.9**）。Dart 使用该 Flutter SDK 自带的版本，不要沿用旧的 Flutter 3.24 / Dart 3.5 配置说明。
+使用 [FVM](https://fvm.app/) 和 [`.fvmrc`](.fvmrc) 固定的 Flutter 版本（当前为 **3.50.0**）。Dart 使用该 Flutter SDK 自带的版本，不要沿用旧的 Flutter 3.24 / Dart 3.5 配置说明。
 
 ```sh
 git clone https://github.com/jixiaoyong/SircApp.git
