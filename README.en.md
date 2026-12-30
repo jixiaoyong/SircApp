@@ -43,7 +43,7 @@ These screenshots were captured from the locally running app on 2026-11-11, not 
 
 ## Quick start
 
-Use [FVM](https://fvm.app/) and the Flutter version pinned in [`.fvmrc`](.fvmrc) (currently **3.47.9**). Use that Flutter SDK's bundled Dart; do not rely on the old Flutter 3.24 / Dart 3.5 setup instructions.
+Use [FVM](https://fvm.app/) and the Flutter version pinned in [`.fvmrc`](.fvmrc) (currently **3.50.0**). Use that Flutter SDK's bundled Dart; do not rely on the old Flutter 3.24 / Dart 3.5 setup instructions.
 
 ```sh
 git clone https://github.com/jixiaoyong/SircApp.git

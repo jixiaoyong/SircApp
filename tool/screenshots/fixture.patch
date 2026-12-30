@@ -1,9 +1,9 @@
 diff --git a/lib/core/theme/app_theme.dart b/lib/core/theme/app_theme.dart
-index ded589a..5930283 100644
+index 4ef2462..3544732 100644
 --- a/lib/core/theme/app_theme.dart
 +++ b/lib/core/theme/app_theme.dart
 @@ -1,4 +1,5 @@
- import 'package:flutter/material.dart';
+ import 'package:material_ui/material_ui.dart';
 +import '../screenshot_mode.dart';
 
  class AppTheme {
@@ -17,16 +17,18 @@ index ded589a..5930283 100644
        brightness: brightness,
      );
 diff --git a/lib/features/wallet/presentation/controllers/wallet_controller.dart b/lib/features/wallet/presentation/controllers/wallet_controller.dart
-index d74cfc3..9d19f48 100644
+index de7c829..6540f32 100644
 --- a/lib/features/wallet/presentation/controllers/wallet_controller.dart
 +++ b/lib/features/wallet/presentation/controllers/wallet_controller.dart
-@@ -1,4 +1,5 @@
+@@ -1,5 +1,7 @@
  import 'dart:math' as math;
-+import 'package:sirc/core/screenshot_mode.dart';
 
++import 'package:sirc/core/screenshot_mode.dart';
++
  import 'package:flutter/widgets.dart';
  import 'package:riverpod_annotation/riverpod_annotation.dart';
-@@ -234,6 +235,7 @@ class WalletController extends _$WalletController {
+ import 'package:sirc/features/wallet/domain/models/transaction.dart';
+@@ -215,6 +217,7 @@ class WalletController extends _$WalletController {
      }
 
      final initialState = WalletState(
@@ -35,22 +37,22 @@ index d74cfc3..9d19f48 100644
        selectedMonth: months.first,
        monthEnglishNameList: months,
 diff --git a/lib/main.dart b/lib/main.dart
-index 3c54b38..15e3a1d 100644
+index 6ec655d..145460a 100644
 --- a/lib/main.dart
 +++ b/lib/main.dart
-@@ -14,6 +14,11 @@ import 'package:sirc/features/settings/controllers/settings_controller.dart';
- import 'package:sirc/utils/size_extension.dart' as size_ext;
-
- import 'data/common_data.dart';
-+import 'core/screenshot_mode.dart';
-+import 'features/auth/data/auth_repository.dart';
-+import 'features/wallet/data/screenshot_wallet_repository.dart';
-+import 'features/wallet/data/wallet_repository.dart';
-+import 'features/wallet/presentation/controllers/wallet_controller.dart';
+@@ -14,6 +14,11 @@ import 'package:sirc/core/storage/storage_service.dart';
+ import 'package:sirc/core/theme/app_theme.dart';
+ import 'package:sirc/routes/app_router.dart';
+ import 'package:sirc/features/settings/controllers/settings_controller.dart';
++import 'package:sirc/core/screenshot_mode.dart';
++import 'package:sirc/features/auth/data/auth_repository.dart';
++import 'package:sirc/features/wallet/data/screenshot_wallet_repository.dart';
++import 'package:sirc/features/wallet/data/wallet_repository.dart';
++import 'package:sirc/features/wallet/presentation/controllers/wallet_controller.dart';
 
  /// a finance $ banking app
- /// UI copy from https://hbimg.huabanimg.com/71e943643aac8a17dedaee0445a0e27aec8023d212e8d8-5fkAOb
-@@ -25,11 +30,32 @@ void main() async {
+ void main() async {
+@@ -24,7 +29,24 @@ void main() async {
      final cacheDirectory = await getTemporaryDirectory();
      await cacheDirectory.create(recursive: true);
    }
@@ -73,44 +75,53 @@ index 3c54b38..15e3a1d 100644
 +    );
 +  }
 
+   // Record initial diagnostic log
+   AppLogService.instance.i(
+@@ -46,7 +68,13 @@ void main() async {
    runApp(
      ProviderScope(
+       observers: [AppLogProviderObserver()],
 -      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
 +      overrides: [
 +        sharedPreferencesProvider.overrideWithValue(prefs),
 +        if (screenshotMode)
-+          walletRepositoryProvider.overrideWith((ref) => ScreenshotWalletRepository()),
++          walletRepositoryProvider.overrideWith(
++            (ref) => ScreenshotWalletRepository(),
++          ),
 +      ],
        child: const MyApp(),
      ),
    );
-@@ -69,7 +95,14 @@ class MyApp extends ConsumerWidget {
-         CommonData.realScreenWidth = mediaQuery.size.width;
-         size_ext.SizeExtension.dpScale = 1;
-
+@@ -80,7 +108,15 @@ class MyApp extends ConsumerWidget {
+         SystemChrome.setSystemUIOverlayStyle(
+           overlay.copyWith(statusBarColor: Colors.transparent),
+         );
 -        return child ?? const SizedBox();
 +        final content = child ?? const SizedBox();
 +        if (!screenshotMode) return content;
 +        final wallet = ref.watch(walletControllerProvider);
 +        return Semantics(
 +          identifier: 'screenshot-ready',
-+          label: 'screenshot:${locale.languageCode}:${Theme.of(context).brightness.name}:${wallet.isLoading ? 'loading' : 'ready'}',
++          label:
++              'screenshot:${locale.languageCode}:${Theme.of(context).brightness.name}:${wallet.isLoading ? 'loading' : 'ready'}',
 +          child: content,
 +        );
        },
      );
    }
 diff --git a/lib/widgets/network_web_image.dart b/lib/widgets/network_web_image.dart
-index f378415..68f3316 100644
+index 2b45dbd..9e2933f 100644
 --- a/lib/widgets/network_web_image.dart
 +++ b/lib/widgets/network_web_image.dart
-@@ -1,4 +1,5 @@
- import 'dart:math';
-+import '../core/screenshot_mode.dart';
- import 'package:extended_image/extended_image.dart';
- import 'package:flutter/material.dart';
+@@ -4,6 +4,7 @@ import 'package:extended_image/extended_image.dart';
+ import 'package:material_ui/material_ui.dart';
 
-@@ -63,7 +64,7 @@ class NetworkWebImage extends StatelessWidget {
+ import '../core/image/app_image_cache_service.dart';
++import '../core/screenshot_mode.dart';
+
+ /*
+ * @description: try to solve the image load error when network image is used in web
+@@ -66,7 +67,7 @@ class NetworkWebImage extends StatelessWidget {
    @override
    Widget build(BuildContext context) {
      Widget content;

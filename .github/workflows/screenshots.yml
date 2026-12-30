@@ -58,7 +58,7 @@ jobs:
       - run: mkdir -p tool/screenshots && cp -R harness/tool/screenshots/. tool/screenshots/
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.47.9'
+          flutter-version: '3.50.0'
           channel: stable
       - uses: actions/setup-python@v5
         with:
