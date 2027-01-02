@@ -8,6 +8,12 @@ on:
   pull_request:
     branches: [ master ]
   workflow_dispatch:
+    inputs:
+      update_goldens:
+        description: '在 CI 环境重新生成 golden 基准图并上传 artifact'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -21,6 +27,7 @@ jobs:
   test-and-build:
     name: Run Tests & Build Web
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -34,6 +41,18 @@ jobs:
 
       - name: Install Dependencies
         run: flutter pub get
+
+      - name: Generate Golden Baselines
+        if: github.event_name == 'workflow_dispatch' && inputs.update_goldens == true
+        run: flutter test --update-goldens test/golden/bank_card_golden_test.dart
+
+      - name: Upload Golden Baselines
+        if: github.event_name == 'workflow_dispatch' && inputs.update_goldens == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: sirc-golden-baselines-${{ github.run_id }}
+          path: test/golden/goldens
+          retention-days: 7
 
       - name: Run Unit Tests
         run: flutter test
